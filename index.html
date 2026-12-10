@@ -1,0 +1,1600 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>phatlabtech</title>
+  <link rel="icon" type="image/png" href="PLT.png" />
+  <style>
+    :root {
+      --bg: #08080a;
+      --surface: #111115;
+      --surface-elevated: #18181f;
+      --border: #27272f;
+      --text-main: #f4f4f5;
+      --text-muted: #9ca3af;
+      --accent: #f43f5e;
+      --accent-soft: rgba(244, 63, 94, 0.14);
+      --toxic: #a3e635;
+      --cyan: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 80% 10%, var(--accent-soft), transparent 45%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 32px 32px, 32px 32px;
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 1.5rem 2rem 5.5rem;
+      overflow-x: hidden;
+      transition: background-color 0.1s ease;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .icon {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    .icon-sm {
+      width: 12px;
+      height: 12px;
+    }
+
+    /* Flashbang overlay for Light Mode prank */
+    #flashbang {
+      position: fixed;
+      inset: 0;
+      background: #ffffff;
+      color: #000000;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 99999;
+      text-align: center;
+      padding: 2rem;
+    }
+
+    #flashbang h2 {
+      font-size: clamp(2rem, 6vw, 4rem);
+      font-weight: 900;
+      margin-bottom: 0.5rem;
+    }
+
+    header {
+      max-width: 860px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      padding-bottom: 1rem;
+    }
+
+    .brand {
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .brand-logo {
+      width: 26px;
+      height: 26px;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 0 8px rgba(163, 230, 53, 0.22));
+    }
+
+    .brand .domain-tld {
+      color: var(--accent);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+    }
+
+    .sfx-btn {
+      font-size: 0.75rem;
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .sfx-btn.active {
+      color: var(--toxic);
+      border-color: rgba(163, 230, 53, 0.45);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      background: var(--accent);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    main {
+      max-width: 860px;
+      width: 100%;
+      margin: auto;
+      padding: 1.5rem 0;
+    }
+
+    .tag {
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+      display: block;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 900;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      margin-bottom: 1rem;
+    }
+
+    h1 .strike {
+      text-decoration: line-through;
+      color: #52525b;
+      font-weight: 600;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 1rem;
+      line-height: 1.65;
+      max-width: 650px;
+      margin-bottom: 1.35rem;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .badge-pill {
+      font-size: 0.75rem;
+      padding: 0.3rem 0.65rem;
+      border-radius: 6px;
+      background: #16161c;
+      border: 1px solid var(--border);
+      color: #d4d4d8;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .terminal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+      margin-bottom: 1.65rem;
+    }
+
+    .terminal-header {
+      background: var(--surface-elevated);
+      padding: 0.6rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .window-controls {
+      display: flex;
+      gap: 6px;
+    }
+
+    .win-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .win-dot:nth-child(1) { background: #ef4444; }
+    .win-dot:nth-child(2) { background: #eab308; }
+    .win-dot:nth-child(3) { background: #22c55e; }
+
+    .terminal-title {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .terminal-body {
+      padding: 1.1rem 1.25rem;
+      font-size: 0.86rem;
+      line-height: 1.65;
+      min-height: 175px;
+      max-height: 250px;
+      overflow-y: auto;
+    }
+
+    .output-line {
+      margin-bottom: 0.55rem;
+      color: #e4e4e7;
+    }
+
+    .cmd-echo { color: var(--accent); font-weight: 600; }
+    .info { color: var(--toxic); }
+    .warn { color: var(--cyan); }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+
+    .prompt {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    input#cmdInput {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-main);
+      font-size: 0.86rem;
+      width: 100%;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: center;
+      position: relative;
+    }
+
+    button {
+      cursor: pointer;
+      font-size: 0.84rem;
+      padding: 0.55rem 0.95rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-main);
+      transition: border-color 0.15s ease, transform 0.12s ease, background-color 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 700;
+      border-color: var(--accent);
+    }
+
+    button.toxic-btn {
+      border-color: rgba(163, 230, 53, 0.4);
+      color: var(--toxic);
+    }
+
+    button.toxic-btn:hover {
+      border-color: var(--toxic);
+      background: rgba(163, 230, 53, 0.08);
+    }
+
+    button.cyan-btn {
+      border-color: rgba(56, 189, 248, 0.4);
+      color: var(--cyan);
+    }
+
+    button.cyan-btn:hover {
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    #dodgeBtn {
+      position: relative;
+      z-index: 10;
+    }
+
+    footer {
+      max-width: 860px;
+      width: 100%;
+      margin: 0 auto;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* ================= WINDOW MANAGER (UNBOTHERED OS) ================= */
+    #os-windows {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    .os-window {
+      position: fixed;
+      width: min(460px, calc(100vw - 24px));
+      max-height: calc(100vh - 110px);
+      background: rgba(17, 17, 21, 0.96);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      pointer-events: auto;
+      animation: winPop 0.16s ease-out;
+    }
+
+    .os-window.open {
+      display: flex;
+    }
+
+    .os-window.minimized {
+      display: none;
+    }
+
+    .os-window.active {
+      border-color: rgba(244, 63, 94, 0.55);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(244, 63, 94, 0.2);
+    }
+
+    @keyframes winPop {
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .os-titlebar {
+      background: var(--surface-elevated);
+      padding: 0.65rem 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .os-titlebar:active {
+      cursor: grabbing;
+    }
+
+    .os-title-left {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-size: 0.78rem;
+      color: var(--text-main);
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .os-win-btns {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-shrink: 0;
+    }
+
+    .os-win-btn {
+      padding: 0.15rem 0.45rem;
+      font-size: 0.72rem;
+      border-radius: 5px;
+      background: #23232c;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      line-height: 1.2;
+    }
+
+    .os-win-btn:hover {
+      color: var(--text-main);
+      border-color: var(--cyan);
+    }
+
+    .os-win-btn.close:hover {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .os-content {
+      padding: 1rem 1.1rem;
+      overflow-y: auto;
+      font-size: 0.86rem;
+      line-height: 1.55;
+      color: #e4e4e7;
+    }
+
+    .os-muted {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    .os-box {
+      background: #0c0c10;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 0.9rem;
+      margin-top: 0.75rem;
+    }
+
+    .os-btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.85rem;
+    }
+
+    .os-btn-group button {
+      font-size: 0.78rem;
+      padding: 0.45rem 0.75rem;
+    }
+
+    /* App 2: HR Translator */
+    .phrase-chip {
+      font-size: 0.76rem;
+      padding: 0.4rem 0.65rem;
+      background: #16161d;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: #d4d4d8;
+    }
+
+    .phrase-chip.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: #ffffff;
+    }
+
+    /* App 3: Graveyard Drive D */
+    .project-item {
+      padding: 0.65rem 0.75rem;
+      background: #0c0c10;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 0.55rem;
+    }
+
+    .project-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .project-name {
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: var(--text-main);
+    }
+
+    .project-tag {
+      font-size: 0.68rem;
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(244, 63, 94, 0.3);
+    }
+
+    .project-tag.cyan {
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--cyan);
+      border-color: rgba(56, 189, 248, 0.3);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: #1d1d26;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 0.3rem;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--toxic));
+      border-radius: 999px;
+    }
+
+    /* App 4: Woke Meter */
+    .check-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      margin: 0.65rem 0;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.45rem 0.65rem;
+      background: #0c0c10;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      user-select: none;
+    }
+
+    .check-item:hover {
+      border-color: var(--toxic);
+    }
+
+    .check-item input {
+      accent-color: var(--toxic);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    /* App 5: Seen Bot */
+    .chat-log {
+      background: #0c0c10;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem;
+      height: 185px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .chat-msg {
+      max-width: 85%;
+      padding: 0.45rem 0.7rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      line-height: 1.45;
+    }
+
+    .chat-msg.user {
+      align-self: flex-end;
+      background: var(--accent-soft);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      color: #ffffff;
+    }
+
+    .chat-msg.bot {
+      align-self: flex-start;
+      background: #1a1a22;
+      border: 1px solid var(--border);
+      color: #e4e4e7;
+    }
+
+    .chat-status {
+      font-size: 0.72rem;
+      color: var(--cyan);
+      align-self: flex-start;
+      font-style: italic;
+    }
+
+    /* ================= DOCK / APP LAUNCHER ================= */
+    #os-dock {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(17, 17, 21, 0.92);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0.45rem 0.6rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      z-index: 9000;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75);
+      max-width: calc(100vw - 20px);
+      overflow-x: auto;
+    }
+
+    .dock-item {
+      position: relative;
+      padding: 0.45rem 0.65rem;
+      border-radius: 9px;
+      background: #17171e;
+      border: 1px solid transparent;
+      color: var(--text-main);
+      font-size: 0.75rem;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .dock-item:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .dock-item.running::after {
+      content: "";
+      position: absolute;
+      bottom: 2px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--toxic);
+      box-shadow: 0 0 6px var(--toxic);
+    }
+
+    .dock-item.minimized::after {
+      background: var(--cyan);
+      box-shadow: 0 0 6px var(--cyan);
+    }
+
+    /* ================= CUSTOM CONTEXT MENU ================= */
+    #customContextMenu {
+      position: fixed;
+      display: none;
+      min-width: 240px;
+      background: rgba(17, 17, 21, 0.98);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.35rem;
+      z-index: 95000;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.85);
+    }
+
+    .ctx-header {
+      padding: 0.35rem 0.6rem;
+      font-size: 0.68rem;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 0.25rem;
+    }
+
+    .ctx-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      border-radius: 6px;
+      padding: 0.45rem 0.6rem;
+      font-size: 0.78rem;
+      color: var(--text-main);
+      justify-content: flex-start;
+    }
+
+    .ctx-item:hover {
+      background: var(--accent-soft);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    /* ================= PASSIVE-AGGRESSIVE TOASTS ================= */
+    #toastContainer {
+      position: fixed;
+      bottom: 78px;
+      right: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      z-index: 9200;
+      max-width: min(340px, calc(100vw - 36px));
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      background: rgba(17, 17, 21, 0.95);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: var(--text-main);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      animation: toastIn 0.2s ease-out;
+    }
+
+    .toast .icon {
+      margin-top: 2px;
+      color: var(--accent);
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateX(16px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 1.25rem 1.25rem 5.5rem; }
+      footer { flex-direction: column; gap: 0.4rem; }
+
+      .os-window {
+        left: 50% !important;
+        top: 50% !important;
+        transform: translate(-50%, -50%) !important;
+        width: calc(100vw - 24px) !important;
+        max-height: 76vh;
+      }
+
+      .os-titlebar {
+        cursor: default;
+      }
+
+      #toastContainer {
+        right: 12px;
+        left: 12px;
+        bottom: 74px;
+        max-width: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Inline SVG Icon Sprite (Zero External Requests) -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+    <symbol id="ic-volume-2" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></symbol>
+    <symbol id="ic-volume-x" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></symbol>
+    <symbol id="ic-leaf" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></symbol>
+    <symbol id="ic-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></symbol>
+    <symbol id="ic-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="ic-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="ic-briefcase" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></symbol>
+    <symbol id="ic-clipboard" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></symbol>
+    <symbol id="ic-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="ic-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="ic-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="ic-cookie" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"/><path d="M8.5 8.5v.01"/><path d="M16 15.5v.01"/><path d="M12 12v.01"/><path d="M11 17v.01"/><path d="M7 14v.01"/></symbol>
+    <symbol id="ic-languages" viewBox="0 0 24 24"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></symbol>
+    <symbol id="ic-hard-drive" viewBox="0 0 24 24"><line x1="22" y1="12" x2="2" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" y1="16" x2="6.01" y2="16"/><line x1="10" y1="16" x2="10.01" y2="16"/></symbol>
+    <symbol id="ic-activity" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></symbol>
+    <symbol id="ic-message-circle" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+    <symbol id="ic-folder" viewBox="0 0 24 24"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></symbol>
+    <symbol id="ic-coffee" viewBox="0 0 24 24"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></symbol>
+    <symbol id="ic-alert-triangle" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="ic-eye" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="ic-shuffle" viewBox="0 0 24 24"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></symbol>
+    <symbol id="ic-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+    <symbol id="ic-trash-2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></symbol>
+    <symbol id="ic-log-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></symbol>
+    <symbol id="ic-x-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></symbol>
+  </svg>
+
+  <div id="flashbang">
+    <h2>แสบตาโว้ย!!</h2>
+    <p style="font-size: 1.2rem; font-weight: 600;">ใครอนุญาตให้กด Light Mode?! กลับไปอยู่ในความมืดเดี๋ยวนี้</p>
+  </div>
+
+  <header>
+    <div class="brand mono">
+      <img src="PLT.png" alt="phatlabtech.com logo" class="brand-logo" />
+      <span>phatlabtech<span class="domain-tld">.com</span></span>
+    </div>
+    <div class="header-right">
+      <button id="sfxToggle" class="sfx-btn active mono" onclick="toggleSfx()" title="เปิด/ปิดเสียง 8-bit"><svg class="icon icon-sm"><use href="#ic-volume-2"/></svg> SFX: ON</button>
+      <div class="status-badge mono">
+        <span class="dot"></span> ONLINE (แบบไม่เต็มใจ)
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <span class="tag mono">// ZERO SOCIAL IMPACT · 100% PERSONAL SPITE</span>
+    <h1>
+      <span class="strike">สร้างสรรค์และขับเคลื่อนสังคม</span><br />
+      ซื้อโดเมนมาทิ้งขว้างเฉย ๆ
+    </h1>
+    <p class="subtitle">
+      พื้นที่ส่วนตัวของ <strong>Chinnaphat</strong> — ไม่ได้มาเปลี่ยนโลก ไม่ได้ทำนวัตกรรมเพื่อมวลมนุษยชาติ และไม่รับทำเว็บให้ฟรีแลกกับคำว่า <em>"เดี๋ยวช่วยโปรโมตให้"</em> เว็บนี้รันด้วยคาเฟอีน อคติส่วนตัว และความขี้เกียจล้วน ๆ
+    </p>
+
+    <div class="badges mono">
+      <span class="badge-pill"><svg class="icon icon-sm" style="color: var(--toxic);"><use href="#ic-leaf"/></svg> 100% Carbon-Neutral Localhost</span>
+      <span class="badge-pill"><svg class="icon icon-sm" style="color: var(--accent);"><use href="#ic-flame"/></svg> Anti-Corporate & Anti-Hustle</span>
+      <span class="badge-pill"><svg class="icon icon-sm" style="color: var(--accent);"><use href="#ic-ban"/></svg> Zero VC Funding (ตังค์หมด)</span>
+      <span class="badge-pill"><svg class="icon icon-sm" style="color: var(--cyan);"><use href="#ic-moon"/></svg> Dark Mode Supremacist</span>
+    </div>
+
+    <div class="terminal mono" onclick="document.getElementById('cmdInput').focus()">
+      <div class="terminal-header">
+        <div class="window-controls">
+          <div class="win-dot"></div>
+          <div class="win-dot"></div>
+          <div class="win-dot"></div>
+        </div>
+        <div class="terminal-title">unbothered@phatlabtech:~</div>
+        <div style="width: 42px;"></div>
+      </div>
+      <div class="terminal-body" id="terminalOutput">
+        <div class="output-line">PhatLab OS v0.0.1-alpha — เว็บนี้ไม่แคร์ Startup Idea ของคุณ พิมพ์ <span class="info">help</span> หรือ <span class="warn">open &lt;app&gt;</span> ถ้าอ่านหนังสือออก</div>
+        <div class="input-row" id="inputRow">
+          <span class="prompt">❯</span>
+          <input type="text" id="cmdInput" class="mono" placeholder="พิมพ์ 'whoami', 'woke', 'open hr', 'apps' หรือ 'touchgrass'..." autocomplete="off" />
+        </div>
+      </div>
+    </div>
+
+    <div class="actions mono">
+      <button class="primary" onclick="runCommand('woke')">ตรวจค่าความโวค</button>
+      <button onclick="runCommand('whoami')">whoami</button>
+      <button id="dodgeBtn" onmouseover="dodge(this)" onclick="dodge(this)"><svg class="icon"><use href="#ic-briefcase"/></svg> เสนอไอเดียสตาร์ทอัพ</button>
+      <button onclick="copyEmail()" id="copyBtn"><svg class="icon"><use href="#ic-clipboard"/></svg> ติดต่อเรื่องด่วน</button>
+      <button onclick="flashbang(this)" id="lightBtn"><svg class="icon"><use href="#ic-sun"/></svg> Light Mode</button>
+    </div>
+  </main>
+
+  <footer class="mono">
+    <span>© 2026 PhatLab Tech — No rights reserved, nobody cares.</span>
+    <span>Powered by Spite & Cloudflare · Unbothered Web OS</span>
+  </footer>
+
+  <!-- ================= FLOATING WINDOWS ================= -->
+  <div id="os-windows">
+
+    <!-- Window 1: cookie-consent.exe -->
+    <section class="os-window" id="win-cookie" data-app="cookie" style="top: 85px; left: 55px;">
+      <div class="os-titlebar">
+        <div class="os-title-left mono"><svg class="icon" style="color: var(--toxic);"><use href="#ic-cookie"/></svg> cookie-consent.exe</div>
+        <div class="os-win-btns mono">
+          <button class="os-win-btn" onclick="minimizeWindow('cookie')" title="ย่อเก็บ">_</button>
+          <button class="os-win-btn close" onclick="closeWindow('cookie')" title="ปิด">X</button>
+        </div>
+      </div>
+      <div class="os-content">
+        <p><strong>ประกาศเรื่องความเป็นส่วนตัว (ที่ไม่มีใครถาม):</strong></p>
+        <p class="os-muted" style="margin-top: 0.4rem;">
+          เว็บนี้ไม่เก็บคุกกี้ เพราะขี้เกียจเขียนระบบ Tracking และไม่มีใครอยากซื้อข้อมูลคุณหรอก
+        </p>
+        <div class="os-btn-group mono">
+          <button class="toxic-btn" onclick="handleCookieChoice('accept')">ยอมรับชะตากรรม</button>
+          <button class="cyan-btn" onclick="handleCookieChoice('reject')">ปฏิเสธ (แต่แอบจำหน้าไว้แล้ว)</button>
+          <button onclick="handleCookieChoice('sell')">ขายข้อมูลให้ทุนนิยม</button>
+        </div>
+        <div id="cookieResponse" class="os-box mono" style="display: none; font-size: 0.78rem;"></div>
+      </div>
+    </section>
+
+    <!-- Window 2: hr-translator.exe -->
+    <section class="os-window" id="win-hr" data-app="hr" style="top: 110px; left: 160px;">
+      <div class="os-titlebar">
+        <div class="os-title-left mono"><svg class="icon" style="color: var(--accent);"><use href="#ic-languages"/></svg> hr-translator.exe</div>
+        <div class="os-win-btns mono">
+          <button class="os-win-btn" onclick="minimizeWindow('hr')" title="ย่อเก็บ">_</button>
+          <button class="os-win-btn close" onclick="closeWindow('hr')" title="ปิด">X</button>
+        </div>
+      </div>
+      <div class="os-content">
+        <p class="os-muted">เลือกประโยค Bullshit จาก HR / ลูกค้า เพื่อแปลเป็นภาษาคน:</p>
+        <div class="os-btn-group" id="hrPhraseList">
+          <button class="phrase-chip" onclick="translateHR('family', this)">"อยู่กันแบบครอบครัว"</button>
+          <button class="phrase-chip" onclick="translateHR('structure', this)">"เงินเดือนตามโครงสร้าง"</button>
+          <button class="phrase-chip" onclick="translateHR('smallfix', this)">"แก้นิดเดียวเอง"</button>
+          <button class="phrase-chip" onclick="translateHR('portfolio', this)">"ทำเอาพอร์ตก่อนได้ไหม"</button>
+          <button class="phrase-chip" onclick="translateHR('passion', this)">"ขอคนมี Passion"</button>
+        </div>
+        <div id="hrOutput" class="os-box">
+          <span class="os-muted mono">// กดเลือกประโยคด้านบน หรือกดสุ่มคำด่าได้เลย</span>
+        </div>
+        <div class="os-btn-group mono">
+          <button class="primary" onclick="randomInsult()"><svg class="icon icon-sm"><use href="#ic-shuffle"/></svg> สุ่มคำด่าทุนนิยม</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Window 3: graveyard-drive-d.exe -->
+    <section class="os-window" id="win-graveyard" data-app="graveyard" style="top: 95px; left: 260px;">
+      <div class="os-titlebar">
+        <div class="os-title-left mono"><svg class="icon" style="color: var(--accent);"><use href="#ic-hard-drive"/></svg> graveyard-drive-d.exe</div>
+        <div class="os-win-btns mono">
+          <button class="os-win-btn" onclick="minimizeWindow('graveyard')" title="ย่อเก็บ">_</button>
+          <button class="os-win-btn close" onclick="closeWindow('graveyard')" title="ปิด">X</button>
+        </div>
+      </div>
+      <div class="os-content">
+        <div class="os-muted mono" style="margin-bottom: 0.65rem; display: flex; align-items: center; gap: 0.4rem;"><svg class="icon icon-sm" style="color: var(--cyan);"><use href="#ic-folder"/></svg> D:\Projects\ดองเค็ม\ (4 items · 0 deployed)</div>
+
+        <div class="project-item">
+          <div class="project-top">
+            <span class="project-name mono">saas-killer-v9-final.zip</span>
+            <span class="project-tag mono">รันติดแค่ในเครื่องกู</span>
+          </div>
+          <div class="os-muted mono" style="font-size: 0.72rem;">Progress: 98% (ค้างมา 2 ปี)</div>
+          <div class="progress-track"><div class="progress-fill" style="width: 98%;"></div></div>
+        </div>
+
+        <div class="project-item">
+          <div class="project-top">
+            <span class="project-name mono">ai-blockchain-coffee.exe</span>
+            <span class="project-tag mono">ขี้เกียจแก้บั๊ก</span>
+          </div>
+          <div class="os-muted mono" style="font-size: 0.72rem;">Progress: 98% (ขาดแค่หน้า Login)</div>
+          <div class="progress-track"><div class="progress-fill" style="width: 98%;"></div></div>
+        </div>
+
+        <div class="project-item">
+          <div class="project-top">
+            <span class="project-name mono">todo-app-number-47</span>
+            <span class="project-tag cyan mono">รอชาติหน้า</span>
+          </div>
+          <div class="os-muted mono" style="font-size: 0.72rem;">Progress: 98% (เปลี่ยน Framework ไป 6 รอบ)</div>
+          <div class="progress-track"><div class="progress-fill" style="width: 98%;"></div></div>
+        </div>
+
+        <div class="os-btn-group mono">
+          <button class="toxic-btn" onclick="donateCoffee()"><svg class="icon icon-sm"><use href="#ic-coffee"/></svg> โดเนทค่ากาแฟให้โปรเจกต์เดินต่อ</button>
+        </div>
+        <div id="donateError" class="os-box mono" style="display: none; color: var(--accent); font-size: 0.78rem;"></div>
+      </div>
+    </section>
+
+    <!-- Window 4: woke-meter.exe -->
+    <section class="os-window" id="win-woke" data-app="woke" style="top: 130px; left: 210px;">
+      <div class="os-titlebar">
+        <div class="os-title-left mono"><svg class="icon" style="color: var(--toxic);"><use href="#ic-activity"/></svg> woke-meter.exe</div>
+        <div class="os-win-btns mono">
+          <button class="os-win-btn" onclick="minimizeWindow('woke')" title="ย่อเก็บ">_</button>
+          <button class="os-win-btn close" onclick="closeWindow('woke')" title="ปิด">X</button>
+        </div>
+      </div>
+      <div class="os-content">
+        <p class="os-muted">ติ๊กพฤติกรรมของคุณเพื่อวัดดัชนีความโวค & ความขี้เกียจ:</p>
+        <div class="check-list">
+          <label class="check-item"><input type="checkbox" class="woke-chk" onchange="calcWoke()"> ตื่นหลังเที่ยงเป็นประจำ</label>
+          <label class="check-item"><input type="checkbox" class="woke-chk" onchange="calcWoke()"> ไม่ตอบแชตงานนอกเวลา (แม้จะเห็นแล้ว)</label>
+          <label class="check-item"><input type="checkbox" class="woke-chk" onchange="calcWoke()"> ไม่ใช้ Light Mode เด็ดขาด</label>
+          <label class="check-item"><input type="checkbox" class="woke-chk" onchange="calcWoke()"> เกลียดคำว่า "Synergy" และ "Mindset"</label>
+          <label class="check-item"><input type="checkbox" class="woke-chk" onchange="calcWoke()"> ปิดแจ้งเตือนกลุ่มไลน์บริษัทถาวร</label>
+        </div>
+        <div class="os-box">
+          <div class="mono" style="display: flex; justify-content: space-between; font-size: 0.8rem;">
+            <span>WOKE & LAZY INDEX:</span>
+            <span id="wokeScoreText" style="color: var(--toxic); font-weight: 700;">0%</span>
+          </div>
+          <div class="progress-track" style="margin: 0.45rem 0 0.55rem;">
+            <div class="progress-fill" id="wokeBar" style="width: 0%;"></div>
+          </div>
+          <p id="wokeVerdict" style="font-size: 0.8rem; color: var(--text-muted);">
+            ยังไม่ได้ติ๊กสักข้อ... คุณคือทาสทุนนิยมดีเด่นหรือแค่นิ้วล็อก?
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Window 5: seen-bot.exe -->
+    <section class="os-window" id="win-seen" data-app="seen" style="top: 120px; left: 320px;">
+      <div class="os-titlebar">
+        <div class="os-title-left mono"><svg class="icon" style="color: var(--cyan);"><use href="#ic-message-circle"/></svg> seen-bot.exe</div>
+        <div class="os-win-btns mono">
+          <button class="os-win-btn" onclick="minimizeWindow('seen')" title="ย่อเก็บ">_</button>
+          <button class="os-win-btn close" onclick="closeWindow('seen')" title="ปิด">X</button>
+        </div>
+      </div>
+      <div class="os-content">
+        <div class="chat-log" id="chatLog">
+          <div class="chat-msg bot">ระบบแชตอัตโนมัติของ Chinnaphat — ทักมาได้ แต่อาจจะไม่อ่าน (หรืออ่านแล้วไม่ตอบ)</div>
+        </div>
+        <div class="os-muted mono" style="font-size: 0.72rem; margin-bottom: 0.35rem;">เลือกคำถามสำเร็จรูป:</div>
+        <div class="os-btn-group mono" style="margin-top: 0;">
+          <button onclick="sendBotMsg('ว่างไหมครับ')">"ว่างไหมครับ"</button>
+          <button onclick="sendBotMsg('ขอคำปรึกษาหน่อย')">"ขอคำปรึกษาหน่อย"</button>
+          <button onclick="sendBotMsg('รับงานด่วนไหม')">"รับงานด่วนไหม"</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ================= DOCK / APP LAUNCHER ================= -->
+  <nav id="os-dock" class="mono" aria-label="Unbothered OS Dock">
+    <button class="dock-item" data-dock="cookie" onclick="toggleWindow('cookie')"><svg class="icon icon-sm"><use href="#ic-cookie"/></svg> cookie</button>
+    <button class="dock-item" data-dock="hr" onclick="toggleWindow('hr')"><svg class="icon icon-sm"><use href="#ic-languages"/></svg> hr-trans</button>
+    <button class="dock-item" data-dock="graveyard" onclick="toggleWindow('graveyard')"><svg class="icon icon-sm"><use href="#ic-hard-drive"/></svg> drive-d</button>
+    <button class="dock-item" data-dock="woke" onclick="toggleWindow('woke')"><svg class="icon icon-sm"><use href="#ic-activity"/></svg> woke-meter</button>
+    <button class="dock-item" data-dock="seen" onclick="toggleWindow('seen')"><svg class="icon icon-sm"><use href="#ic-message-circle"/></svg> seen-bot</button>
+  </nav>
+
+  <!-- ================= CUSTOM RIGHT-CLICK MENU ================= -->
+  <div id="customContextMenu" class="mono">
+    <div class="ctx-header">phatlabtech.com // OS Menu</div>
+    <button class="ctx-item" onclick="ctxInspect()"><svg class="icon icon-sm"><use href="#ic-search"/></svg> Inspect Element (จะก๊อปโค้ดไปทำไม โค้ดกากจะตาย)</button>
+    <button class="ctx-item" onclick="ctxRandomWindow()"><svg class="icon icon-sm"><use href="#ic-shuffle"/></svg> เสกหน้าต่างสุ่ม</button>
+    <button class="ctx-item" onclick="closeAllWindows()"><svg class="icon icon-sm"><use href="#ic-trash-2"/></svg> ปิดหน้าต่างทั้งหมด</button>
+    <button class="ctx-item" onclick="ctxCloseTab()"><svg class="icon icon-sm"><use href="#ic-log-out"/></svg> ปิดแท็บนี้ซะ</button>
+  </div>
+
+  <!-- ================= PASSIVE-AGGRESSIVE TOASTS ================= -->
+  <div id="toastContainer" class="mono"></div>
+
+  <script>
+    /* ================= 1. WEB AUDIO API (8-BIT RETRO SFX) ================= */
+    let sfxEnabled = true;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!sfxEnabled) return null;
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type = 'square', slideTo = null, vol = 0.06) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        if (slideTo) {
+          osc.frequency.exponentialRampToValueAtTime(slideTo, ctx.currentTime + duration);
+        }
+        gain.gain.setValueAtTime(vol, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (_) {}
+    }
+
+    function playOpenSound() {
+      playTone(440, 0.08, 'square', 660, 0.04);
+    }
+
+    function playDodgeSound() {
+      playTone(580, 0.11, 'triangle', 220, 0.07);
+    }
+
+    function playErrorSound() {
+      playTone(170, 0.14, 'sawtooth', 110, 0.07);
+      setTimeout(() => playTone(130, 0.18, 'sawtooth', 90, 0.07), 120);
+    }
+
+    function playFlashbangSound() {
+      playTone(2400, 0.45, 'sine', 1800, 0.08);
+    }
+
+    function iconHtml(id, extraClass = '') {
+      return `<svg class="icon ${extraClass}"><use href="#${id}"/></svg>`;
+    }
+
+    function toggleSfx() {
+      sfxEnabled = !sfxEnabled;
+      const btn = document.getElementById('sfxToggle');
+      if (sfxEnabled) {
+        btn.innerHTML = `${iconHtml('ic-volume-2', 'icon-sm')} SFX: ON`;
+        btn.classList.add('active');
+        playOpenSound();
+      } else {
+        btn.innerHTML = `${iconHtml('ic-volume-x', 'icon-sm')} SFX: OFF`;
+        btn.classList.remove('active');
+      }
+    }
+
+    /* ================= 2. WINDOW MANAGER SYSTEM ================= */
+    const appIds = ['cookie', 'hr', 'graveyard', 'woke', 'seen'];
+    let topZ = 200;
+
+    function focusWindow(appId) {
+      const win = document.getElementById('win-' + appId);
+      if (!win) return;
+      document.querySelectorAll('.os-window').forEach(w => w.classList.remove('active'));
+      topZ++;
+      win.style.zIndex = topZ;
+      win.classList.add('active');
+    }
+
+    function syncDockState(appId) {
+      const win = document.getElementById('win-' + appId);
+      const dockBtn = document.querySelector(`[data-dock="${appId}"]`);
+      if (!win || !dockBtn) return;
+      dockBtn.classList.toggle('running', win.classList.contains('open'));
+      dockBtn.classList.toggle('minimized', win.classList.contains('minimized'));
+    }
+
+    function openWindow(appId) {
+      const win = document.getElementById('win-' + appId);
+      if (!win) return false;
+      win.classList.add('open');
+      win.classList.remove('minimized');
+      focusWindow(appId);
+      syncDockState(appId);
+      playOpenSound();
+      return true;
+    }
+
+    function closeWindow(appId) {
+      const win = document.getElementById('win-' + appId);
+      if (!win) return;
+      win.classList.remove('open', 'minimized', 'active');
+      syncDockState(appId);
+    }
+
+    function minimizeWindow(appId) {
+      const win = document.getElementById('win-' + appId);
+      if (!win) return;
+      win.classList.add('minimized');
+      win.classList.remove('active');
+      syncDockState(appId);
+    }
+
+    function toggleWindow(appId) {
+      const win = document.getElementById('win-' + appId);
+      if (!win) return;
+      if (!win.classList.contains('open')) {
+        openWindow(appId);
+      } else if (win.classList.contains('minimized')) {
+        win.classList.remove('minimized');
+        focusWindow(appId);
+        syncDockState(appId);
+        playOpenSound();
+      } else if (!win.classList.contains('active')) {
+        focusWindow(appId);
+      } else {
+        minimizeWindow(appId);
+      }
+    }
+
+    function closeAllWindows() {
+      appIds.forEach(closeWindow);
+      hideContextMenu();
+    }
+
+    // Bring clicked window to front & make titlebars draggable
+    document.querySelectorAll('.os-window').forEach(win => {
+      const appId = win.dataset.app;
+      win.addEventListener('pointerdown', () => focusWindow(appId));
+
+      const titlebar = win.querySelector('.os-titlebar');
+      let dragging = false;
+      let startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+      titlebar.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button')) return;
+        if (window.innerWidth <= 640) return; // Mobile stays centered
+        dragging = true;
+        const rect = win.getBoundingClientRect();
+        startX = e.clientX;
+        startY = e.clientY;
+        origLeft = rect.left;
+        origTop = rect.top;
+        titlebar.setPointerCapture(e.pointerId);
+        focusWindow(appId);
+      });
+
+      titlebar.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const maxLeft = Math.max(0, window.innerWidth - win.offsetWidth);
+        const maxTop = Math.max(0, window.innerHeight - 90);
+        const nextLeft = Math.min(Math.max(0, origLeft + (e.clientX - startX)), maxLeft);
+        const nextTop = Math.min(Math.max(0, origTop + (e.clientY - startY)), maxTop);
+        win.style.left = nextLeft + 'px';
+        win.style.top = nextTop + 'px';
+      });
+
+      titlebar.addEventListener('pointerup', (e) => {
+        if (!dragging) return;
+        dragging = false;
+        try { titlebar.releasePointerCapture(e.pointerId); } catch (_) {}
+      });
+    });
+
+    /* ================= 3. APP 1: COOKIE CONSENT ================= */
+    function handleCookieChoice(choice) {
+      const box = document.getElementById('cookieResponse');
+      box.style.display = 'block';
+      if (choice === 'accept') {
+        box.style.color = 'var(--toxic)';
+        box.innerHTML = `${iconHtml('ic-check', 'icon-sm')} รับทราบชะตากรรมแล้ว (แต่ก็ไม่ได้เก็บอะไรอยู่ดี เสียเวลาคลิกเปล่า ๆ)`;
+        playOpenSound();
+      } else if (choice === 'reject') {
+        box.style.color = 'var(--cyan)';
+        box.innerHTML = `${iconHtml('ic-eye', 'icon-sm')} ปฏิเสธแล้วไง? ระบบแอบจำหน้า + ความขี้เกียจของคุณไว้ใน RAM สมองแล้ว`;
+        playOpenSound();
+      } else {
+        box.style.color = 'var(--accent)';
+        box.innerHTML = `${iconHtml('ic-x-circle', 'icon-sm')} Error 402: ไม่มีนายทุนคนไหนรับซื้อข้อมูลคุณ (ราคาตลาดต่ำกว่าค่าไฟ)`;
+        playErrorSound();
+      }
+    }
+
+    setTimeout(() => {
+      openWindow('cookie');
+    }, 2000);
+
+    /* ================= 4. APP 2: HR TRANSLATOR ================= */
+    const hrTranslations = {
+      family: 'แปลว่า: เตรียมทำงานล่วงเวลาฟรี ไม่มี OT เพราะ "คนในครอบครัวไม่คิดเงินกัน"',
+      structure: 'แปลว่า: กดเงินเดือนต่ำเตี้ยเรี่ยดิน แต่ทำเป็นอ้างโครงสร้างให้ดูมีหลักการ',
+      smallfix: 'แปลว่า: รื้อระบบใหม่ทั้งแผง แล้วบอกให้เสร็จภายในเย็นนี้',
+      portfolio: 'แปลว่า: ไม่มีงบแต่อยากได้ของฟรี เอาคำว่า "โอกาส" ไปกินแทนข้าวละกัน',
+      passion: 'แปลว่า: อยากได้คนที่ยอมโดนเอาเปรียบได้โดยไม่บ่น เพราะรักในงาน (เหรอ?)'
+    };
+
+    const insults = [
+      'บริษัทเติบโต 300% แต่โบนัสพนักงานคือคำว่า "ขอบคุณที่ร่วมเดินทาง"',
+      'Agile ที่แท้จริงคือเปลี่ยน Requirement ทุก 15 นาทีโดยไม่เพิ่มวันส่ง',
+      'อย่าถามว่าบริษัทให้อะไรคุณ จงถามว่าทำไมคุณยังนั่งทนอยู่ตรงนี้',
+      'Culture Fit = ยิ้มรับคำสั่งโง่ ๆ ได้โดยไม่ตั้งคำถาม',
+      'Work-Life Balance ในสไลด์ HR คือการอนุญาตให้เอางานกลับไปทำที่บ้านได้'
+    ];
+
+    function translateHR(key, btn) {
+      document.querySelectorAll('#hrPhraseList .phrase-chip').forEach(c => c.classList.remove('selected'));
+      if (btn) btn.classList.add('selected');
+      const out = document.getElementById('hrOutput');
+      out.innerHTML = `<span style="color: var(--accent); font-weight: 700;">[DECODED]:</span> ${hrTranslations[key]}`;
+      playOpenSound();
+    }
+
+    function randomInsult() {
+      document.querySelectorAll('#hrPhraseList .phrase-chip').forEach(c => c.classList.remove('selected'));
+      const pick = insults[Math.floor(Math.random() * insults.length)];
+      document.getElementById('hrOutput').innerHTML = `<span style="color: var(--toxic); font-weight: 700;">[RANDOM ROAST]:</span> ${pick}`;
+      playOpenSound();
+    }
+
+    /* ================= 5. APP 3: GRAVEYARD DRIVE D ================= */
+    function donateCoffee() {
+      const err = document.getElementById('donateError');
+      err.style.display = 'block';
+      err.innerHTML = `${iconHtml('ic-x-circle', 'icon-sm')} ERR_TOO_LAZY: ระบบรับเงินพัง เพราะเจ้าของเว็บขี้เกียจต่อ API (เก็บเงินไว้ซื้อกาแฟกินเองเถอะ)`;
+      playErrorSound();
+    }
+
+    /* ================= 6. APP 4: WOKE METER ================= */
+    function calcWoke() {
+      const checks = document.querySelectorAll('.woke-chk');
+      const checkedCount = Array.from(checks).filter(c => c.checked).length;
+      const pct = Math.round((checkedCount / checks.length) * 100);
+      document.getElementById('wokeScoreText').innerText = pct + '%';
+      document.getElementById('wokeBar').style.width = pct + '%';
+
+      const verdict = document.getElementById('wokeVerdict');
+      if (pct === 0) {
+        verdict.innerText = 'ยังไม่ได้ติ๊กสักข้อ... คุณคือทาสทุนนิยมดีเด่นหรือแค่นิ้วล็อก?';
+        verdict.style.color = 'var(--text-muted)';
+      } else if (pct <= 40) {
+        verdict.innerText = 'เพิ่งเริ่มตื่นรู้ ยังมีกลิ่นอายคนขยันติดตัวอยู่ รีบไปนอนซะ';
+        verdict.style.color = 'var(--cyan)';
+      } else if (pct <= 80) {
+        verdict.innerText = 'สันดานเสียระดับมาตรฐาน HR เกลียดขี้หน้าคุณแน่นอน';
+        verdict.style.color = 'var(--toxic)';
+      } else {
+        verdict.innerText = '100% Unbothered Legend! คุณพร้อมเป็นเจ้าของเว็บนี้แทน Chinnaphat แล้ว';
+        verdict.style.color = 'var(--accent)';
+      }
+      playOpenSound();
+    }
+
+    /* ================= 7. APP 5: SEEN BOT ================= */
+    let botBusy = false;
+    function sendBotMsg(text) {
+      if (botBusy) return;
+      botBusy = true;
+      const log = document.getElementById('chatLog');
+
+      const uMsg = document.createElement('div');
+      uMsg.className = 'chat-msg user';
+      uMsg.innerText = text;
+      log.appendChild(uMsg);
+
+      const status = document.createElement('div');
+      status.className = 'chat-status mono';
+      status.innerText = 'กำลังพิมพ์...';
+      log.appendChild(status);
+      log.scrollTop = log.scrollHeight;
+      playOpenSound();
+
+      setTimeout(() => {
+        status.innerText = 'อ่านแล้ว';
+        const replies = {
+          'ว่างไหมครับ': ['อ่านแล้วไม่ตอบ (เงียบหายไปในความมืด)', 'ไม่ว่าง นอนอยู่'],
+          'ขอคำปรึกษาหน่อย': ['อ่านแล้ว (และปิดแจ้งเตือน)', 'ถาม ChatGPT เอาสิ'],
+          'รับงานด่วนไหม': ['ไม่รับ และไม่อยากคุยด้วย', 'ถ้าไม่คูณราคา 5 เท่า ก็ไม่']
+        };
+        const pool = replies[text] || ['อ่านแล้ว'];
+        const chosen = pool[Math.floor(Math.random() * pool.length)];
+
+        setTimeout(() => {
+          if (chosen.includes('เงียบหาย') || chosen.includes('ปิดแจ้งเตือน')) {
+            status.innerText = '✓✓ อ่านแล้ว · ' + chosen;
+          } else {
+            status.remove();
+            const bMsg = document.createElement('div');
+            bMsg.className = 'chat-msg bot';
+            bMsg.innerText = chosen;
+            log.appendChild(bMsg);
+          }
+          log.scrollTop = log.scrollHeight;
+          botBusy = false;
+        }, 650);
+      }, 1250);
+    }
+
+    /* ================= 8. EXISTING TERMINAL + OPEN COMMAND ================= */
+    const output = document.getElementById('terminalOutput');
+    const input = document.getElementById('cmdInput');
+    const inputRow = document.getElementById('inputRow');
+
+    const appAliases = {
+      'cookie': 'cookie',
+      'cookie-consent': 'cookie',
+      'cookie-consent.exe': 'cookie',
+      'hr': 'hr',
+      'hr-translator': 'hr',
+      'hr-translator.exe': 'hr',
+      'graveyard': 'graveyard',
+      'drive-d': 'graveyard',
+      'graveyard-drive-d.exe': 'graveyard',
+      'woke': 'woke',
+      'woke-meter': 'woke',
+      'woke-meter.exe': 'woke',
+      'seen': 'seen',
+      'seen-bot': 'seen',
+      'seen-bot.exe': 'seen'
+    };
+
+    const responses = {
+      help: 'คำสั่งที่ใช้ได้: <span class="info">whoami</span> (เสือก), <span class="info">woke</span> (ตรวจความโวค), <span class="info">projects</span> (ดูผลงาน), <span class="info">hire</span> (จ้างงาน), <span class="info">apps</span> (ดูแอปทั้งหมด), <span class="warn">open &lt;app&gt;</span> (เปิดหน้าต่าง), <span class="info">touchgrass</span> (ไล่ไปเดินเล่น), <span class="info">clear</span> (ล้างจอ)',
+      whoami: 'Chinnaphat — คนที่ยอมเสียค่าโดเมนปีละเกือบ 400 เพื่อมานั่งพิมพ์อะไรไร้สาระ ไม่ใช่ Thought Leader และไม่สนใจ Passion เปลี่ยนโลก',
+      woke: '[SCANNING...] ตรวจพบ: ต่อต้านทุนนิยม (แต่จ่ายเงินให้ Cloudflare), สนับสนุนสิทธิในการนอนตื่นเที่ยง, แบนพวกส่งข้อความว่า "ว่างไหม" แล้วไม่ยอมบอกธุระ และเหยียดคนใช้ Light Mode',
+      projects: 'Error 404: ความขยัน Not Found. โปรเจกต์ทั้งหมดดองเค็มอยู่ในไดรฟ์ D: ลองพิมพ์ <span class="warn">open graveyard</span> เพื่อดูสุสานโปรเจกต์',
+      hire: 'ไม่รับงานฟรี ไม่รับหุ้นลม ไม่รับ "แก้นิดเดียวเอง" ถ้าไม่มีบัดเจ็ตให้กดปิดแท็บนี้ไปซะ',
+      apps: 'แอปใน Unbothered OS: <span class="warn">cookie</span>, <span class="warn">hr</span>, <span class="warn">graveyard</span>, <span class="warn">woke</span>, <span class="warn">seen</span> — พิมพ์ <span class="info">open &lt;ชื่อแอป&gt;</span> ได้เลย',
+      sudo: 'Nice try. คุณไม่มีสิทธิ์อะไรในเว็บนี้ทั้งนั้น'
+    };
+
+    const rudeSnarks = [
+      'อย่ากด บอกว่าไม่รับ!',
+      'เก็บไอเดียไว้ทำเองเถอะ',
+      'ตังค์ไม่ถึงหรอก อย่าพยายาม',
+      'ไปจ้าง AI ทำนู่นไป๊',
+      'นิ้วซนนะเราอะ'
+    ];
+    let snarkIndex = 0;
+
+    function appendLine(html) {
+      const div = document.createElement('div');
+      div.className = 'output-line';
+      div.innerHTML = html;
+      output.insertBefore(div, inputRow);
+      output.scrollTop = output.scrollHeight;
+    }
+
+    function runCommand(rawCmd) {
+      const cmd = rawCmd.trim().toLowerCase();
+      if (!cmd) return;
+
+      appendLine(`<span class="cmd-echo">❯ ${cmd}</span>`);
+
+      if (cmd === 'clear') {
+        output.querySelectorAll('.output-line').forEach(el => el.remove());
+      } else if (cmd === 'touchgrass') {
+        appendLine('<span class="warn">กำลังเตะคุณออกจากระบบ... ปิดจอแล้วออกไปแตะหญ้าหน้าบ้านบ้างนะ (ล็อก 4 วินาที)</span>');
+        input.disabled = true;
+        setTimeout(() => {
+          input.disabled = false;
+          appendLine('<span class="info">กลับมาแล้วเหรอ? หวังว่าจะใจเย็นลงนะ</span>');
+          input.focus();
+        }, 4000);
+      } else if (cmd.startsWith('open ')) {
+        const target = cmd.slice(5).trim();
+        const resolved = appAliases[target];
+        if (resolved && openWindow(resolved)) {
+          appendLine(`<span class="info">กำลังเปิด ${resolved}.exe... (ถ้าค้างก็เรื่องของคุณ)</span>`);
+        } else {
+          appendLine(`ไม่พบแอป "${target}" ลองพิมพ์ <span class="info">apps</span> ดูสิ`);
+          playErrorSound();
+        }
+      } else if (responses[cmd]) {
+        appendLine(responses[cmd]);
+        if (cmd === 'sudo') playErrorSound();
+      } else {
+        appendLine(`พิมพ์อะไรมาเนี่ย "${cmd}"? อ่านไม่ออกเหรอ พิมพ์ <span class="info">help</span> สิ`);
+        playErrorSound();
+      }
+
+      input.value = '';
+    }
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') runCommand(input.value);
+    });
+
+    function dodge(btn) {
+      const x = (Math.random() - 0.5) * 180;
+      const y = (Math.random() - 0.5) * 90;
+      btn.style.transform = `translate(${x}px,${y}px)`;
+      btn.innerHTML = `${iconHtml('ic-ban')} ` + rudeSnarks[snarkIndex % rudeSnarks.length];
+      snarkIndex++;
+      playDodgeSound();
+    }
+
+    function copyEmail() {
+      navigator.clipboard.writeText('dont-email-me@phatlabtech.com');
+      const btn = document.getElementById('copyBtn');
+      btn.innerHTML = `${iconHtml('ic-check')} ก๊อปไปแล้ว (ส่งมาก็ไม่อ่าน)`;
+      playOpenSound();
+      setTimeout(() => { btn.innerHTML = `${iconHtml('ic-clipboard')} ติดต่อเรื่องด่วน`; }, 2500);
+    }
+
+    function flashbang(btn) {
+      const overlay = document.getElementById('flashbang');
+      overlay.style.display = 'flex';
+      playFlashbangSound();
+      setTimeout(() => {
+        overlay.style.display = 'none';
+        btn.innerHTML = `${iconHtml('ic-lock')} ยึดสิทธิ์ Light Mode`;
+        btn.disabled = true;
+        btn.style.opacity = '0.5';
+        btn.style.cursor = 'not-allowed';
+      }, 1300);
+    }
+
+    /* ================= 9. MICRO-GIMMICKS ================= */
+    // Tab Title Changer
+    const originalTitle = document.title;
+    const awayTitles = [
+      'อ้าว ทิ้งกันไปเลยนะ...',
+      'แอบไปดูเว็บอื่นเหรอ?'
+    ];
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        document.title = awayTitles[Math.floor(Math.random() * awayTitles.length)];
+      } else {
+        document.title = originalTitle;
+      }
+    });
+
+    // Custom Right-Click Context Menu
+    const ctxMenu = document.getElementById('customContextMenu');
+    function hideContextMenu() {
+      ctxMenu.style.display = 'none';
+    }
+
+    document.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      ctxMenu.style.display = 'block';
+      const menuW = ctxMenu.offsetWidth || 240;
+      const menuH = ctxMenu.offsetHeight || 160;
+      const x = Math.min(e.clientX, window.innerWidth - menuW - 8);
+      const y = Math.min(e.clientY, window.innerHeight - menuH - 8);
+      ctxMenu.style.left = Math.max(8, x) + 'px';
+      ctxMenu.style.top = Math.max(8, y) + 'px';
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#customContextMenu')) hideContextMenu();
+    });
+
+    function ctxInspect() {
+      hideContextMenu();
+      showToast('จะก๊อปโค้ดไปทำไม โค้ดกากจะตาย (กด F12 เอาเองละกัน)', 'ic-search');
+      playErrorSound();
+    }
+
+    function ctxRandomWindow() {
+      hideContextMenu();
+      const pick = appIds[Math.floor(Math.random() * appIds.length)];
+      openWindow(pick);
+    }
+
+    function ctxCloseTab() {
+      hideContextMenu();
+      window.close();
+      showToast('เบราว์เซอร์ไม่ยอมให้สคริปต์ปิดแท็บ กด Ctrl+W เองสิ ขี้เกียจขนาดนั้นเลย?', 'ic-log-out');
+      playErrorSound();
+    }
+
+    // Passive-Aggressive Toast Notifications
+    const toastMessages = [
+      { text: 'แจ้งเตือน: คุณจ้องจอนานเกิน 30 วิแล้ว บริษัทไม่ได้จ่ายค่าสายตาให้คุณนะ', icon: 'ic-alert-triangle' },
+      { text: 'เตือนความจำ: โปรเจกต์ในไดรฟ์ D: ยังไม่เสร็จสักอัน', icon: 'ic-hard-drive' },
+      { text: 'อย่าลืมดื่มน้ำ... หรือกาแฟถ้าต้องปั่นงานให้ทุนนิยม', icon: 'ic-coffee' },
+      { text: 'สถิติ: เวลาที่คุณเสียไปกับเว็บนี้ สามารถเอาไปนอนหลับได้อีกงีบหนึ่ง', icon: 'ic-activity' },
+      { text: 'ระบบตรวจพบว่าคุณยังไม่ได้ปิดแท็บนี้ แสดงว่าว่างมากใช่ไหม?', icon: 'ic-ban' }
+    ];
+    let toastIdx = 0;
+
+    function showToast(msg, icon = 'ic-alert-triangle') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.innerHTML = `${iconHtml(icon, 'icon-sm')}<span>${msg}</span>`;
+      el.onclick = () => el.remove();
+      container.appendChild(el);
+      setTimeout(() => {
+        if (el.parentNode) el.remove();
+      }, 6000);
+    }
+
+    setTimeout(() => {
+      showToast(toastMessages[0].text, toastMessages[0].icon);
+      toastIdx = 1;
+      setInterval(() => {
+        const item = toastMessages[toastIdx % toastMessages.length];
+        showToast(item.text, item.icon);
+        toastIdx++;
+      }, 28000);
+    }, 15000);
+  </script>
+</body>
+</html>
